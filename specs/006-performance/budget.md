@@ -69,6 +69,7 @@ and was slower (removed). Real-world time adds the download (~23 MB low / ~20 MB
 Image diff vs main: low ≤ 0.21/255 on all views; mobile ≤ 0.15/255 (corridor capture black on the main side — known headless artifact).
 Desktop mask bake: ~82 MB VRAM (RGBA16F); Medium/High adaptive resolution and AO change are not measurable headless (owner checks with `?stats`).
 KTX2: trial only, see `specs/007-perf-round2/ktx2-trial.md`.
+Phase 4 flashlight: one permanent SpotLight (intensity 0 until picked up, no shadows) is in the scene on every profile, mobile included (+1 light in the shaders; `bench` counts point lights only). Image diffs: any new Object3D shifts the seeded `Math.random` (three.js UUIDs) and with it the flicker phases, so diffs against an older baseline can be large without any visual change — re-save the baseline from the previous commit instead.
 Phase 4 (spec 008): stage 2 grows 6.1 → 8.9 MB (bathroom models + tiles + baby cry); first load, draw calls, tris and lights unchanged.
 
 ## Risk notes

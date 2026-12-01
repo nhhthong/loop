@@ -123,21 +123,35 @@ export const LOOPS = {
     t.check('loop 4: bathroom interior shown, baby crying, flashlight lit', b.shown && b.cry && b.torch === 1, JSON.stringify(b));
     t.check('loop 4: lights unchanged (house dead, R1 sconce dim)', b.dead === b.of && b.dim > 0, JSON.stringify(b));
     const bath = () => t.eval(() => { const d = game.doors.bath; return { locked: d.locked, open: d.isOpen, ajar: d.ajar, rot: Math.abs(d.pivot.rotation.y) }; });
-    await t.teleport(0, -4.4, NORTH); await t.advance(1);
-    let d = await bath(); t.check('loop 4: bathroom door stays shut while far', d.locked && !d.ajar, JSON.stringify(d));
-    await t.teleport(1.9, -4.5, R); await t.advance(0.3);
-    const rattle = await t.sampleMax(0.6, 'Math.abs(game.doors.bath.handle.rotation.z)', 0.05);
-    t.check('loop 4: near the door it rattles', rattle > 0.1, `rattle=${rattle.toFixed(2)}`);
-    await t.advance(2);
-    d = await bath(); t.check('loop 4: then unlocks and opens a crack (~20°), not fully', !d.locked && !d.open && d.rot > 0.2 && d.rot < 0.6, JSON.stringify(d));
+    const torch = () => t.eval(() => { const v = game.bathroom.torchPos(new game.player.position.constructor()); return { x: v.x, y: v.y, z: v.z, taken: game.bathroom.taken, vis: game.bathroom.group.visible }; });
+    await t.teleport(0, 1.2, NORTH); await t.advance(1);
+    let d = await bath(); t.check('loop 4: bathroom door stays shut while far from the first light', d.locked && !d.ajar, JSON.stringify(d));
+    const t0 = await torch();
+    await t.teleport(0, -0.2, NORTH); await t.advance(2.5); // reaching the dim R1 sconce → the door is heard opening a crack
+    d = await bath(); t.check('loop 4: at the first light the bathroom door unlocks and opens a crack (~20°), not fully', !d.locked && !d.open && d.rot > 0.2 && d.rot < 0.6, JSON.stringify(d));
+    const t1 = await torch();
+    t.check('loop 4: flashlight still lies behind the door leaf', Math.hypot(t1.x - t0.x, t1.z - t0.z) < 0.05, JSON.stringify([t0, t1]));
     await t.shot('loop4_gap');
-    await t.teleport(1.9, -4.2, R); await t.aim('bath'); await t.press('KeyE'); await t.advance(2);
+    await t.teleport(1.9, -4.2, R); await t.aim('bath'); await t.press('KeyE'); await t.advance(7);
     d = await bath(); t.check('loop 4: E opens the door fully', d.open && d.rot > 1.2, JSON.stringify(d));
+    const t2 = await torch();
+    const moved = Math.hypot(t2.x - t1.x, t2.z - t1.z);
+    t.check('loop 4: the opening door pushed the flashlight out into the room (≥ 0.35 m), still inside it', moved > 0.35 && t2.x > 1.3 && t2.x < 3.1 && t2.z > -3.2 && t2.z < -1.3, JSON.stringify({ moved, t2 }));
+    await t.advance(4);
+    const t3 = await torch();
+    t.check('loop 4: it has come to rest', Math.hypot(t3.x - t2.x, t3.z - t2.z) < 0.02, JSON.stringify([t2, t3]));
     const cry = await t.eval(() => { let p = false; game.bathroom.anchor.traverse((o) => { if (o.type === 'Audio' && o.isPlaying) p = true; }); return p; });
     t.check('loop 4: crying stops once the door is open', !cry);
-    await t.teleport(2.2, -3.0, R); await t.advance(0.5); await t.shot('loop4_inside');
-    const inside = await t.pos();
-    t.check('loop 4: the player can walk into the bathroom', inside.z > -3.3 && inside.z < -2.5, JSON.stringify(inside));
+    // walk in, face it, E: picked up (message), shown at the player's side, a spot light follows the view
+    await t.teleport(t3.x, t3.z - 0.8, R);
+    await t.eval(() => { const P = game.player, v = game.bathroom.torchPos(new game.player.position.constructor()).setY(0.65).sub(P.eyePos()); P.yaw = Math.atan2(-v.x, -v.z); P.pitch = Math.atan2(v.y, Math.hypot(v.x, v.z)); game.debugAdvance(0.1); });
+    t.check('loop 4: E prompt on the flashlight', (await t.state()).prompt);
+    await t.press('KeyE'); await t.advance(1);
+    const h = await t.eval(() => ({ held: game.flashlight.held, taken: game.bathroom.taken, spot: game.flashlight.spot.intensity, control: game.player.control, hint: document.querySelector('#hint').textContent, hintOn: document.querySelector('#hint').classList.contains('on') }));
+    t.check('loop 4: flashlight picked up: message shown, spot on, control kept', h.held && h.taken && h.spot > 10 && h.control === 1 && h.hintOn && /flashlight/i.test(h.hint), JSON.stringify(h));
+    await t.eval(() => { game.player.yaw = Math.PI; game.player.pitch = 0; game.debugAdvance(0.3); });
+    await t.shot('loop4_held');
+    t.check('loop 4: no second pickup prompt', !(await t.state()).prompt);
   },
 };
 export const LAST_LOOP = Math.max(...Object.keys(LOOPS).map(Number));

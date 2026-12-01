@@ -35,6 +35,7 @@ import { BathDoorSequence } from '../sequences/BathDoorSequence';
 import { ToiletKnockSequence } from '../sequences/ToiletKnockSequence';
 import { BathAjarSequence } from '../sequences/BathAjarSequence';
 import { Bathroom } from '../world/Bathroom';
+import { HeldFlashlight } from '../player/HeldFlashlight';
 import { BrokenLightsSystem } from '../systems/BrokenLightsSystem';
 import { PortalSystem } from '../systems/PortalSystem';
 import { ZoneVisibility } from '../systems/ZoneVisibility';
@@ -72,6 +73,7 @@ export class Game {
   private lighting!: LightingSystem;
   private zones!: ZoneVisibility;
   bathroom!: Bathroom;
+  flashlight!: HeldFlashlight;
   private systems: System[] = [];
   private governor!: FrameGovernor;
   private stats: Stats | null = null;
@@ -111,7 +113,7 @@ export class Game {
     tick('level');
 
     [this.furn] = await Promise.all([furnish(this.assets, this.physics, this.level.group), this.audio.preload(EARLY_SOUNDS)]);
-    this.bathroom = new Bathroom(this.level.group, this.physics, this.furn.lamps);
+    this.bathroom = new Bathroom(this.level.group, this.physics, this.furn.lamps, this.doors.bath);
     tick('props');
 
     // ambient fill so nothing is pure black
@@ -153,7 +155,7 @@ export class Game {
   /** Stage 2: far-room props and late sounds, loaded while the player is in the menu / intro. */
   private async loadLate() {
     this.assets.onProgress = () => {};
-    const [added] = await Promise.all([furnishLate(this.furn, this.assets, this.physics, this.level.group), this.audio.preload(LATE_SOUNDS), this.bathroom.load(this.assets)]);
+    const [added] = await Promise.all([furnishLate(this.furn, this.assets, this.physics, this.level.group), this.audio.preload(LATE_SOUNDS), this.bathroom.load(this.assets), this.flashlight.load(this.assets, this.physics)]);
     this.zones.add(added);
     this.startEmitters();
     this.lighting.invalidateShadows();
@@ -198,6 +200,7 @@ export class Game {
     const brokenLights = new BrokenLightsSystem(P, audio, this.scene);
     const lighting = this.lighting = new LightingSystem(this.furn.lamps, P, this.scene, () => this.intro.active);
     const bathAjar = new BathAjarSequence(D.bath, audio);
+    this.flashlight = new HeldFlashlight(P, this.bathroom, D.bath, this.ui);
     this.director = new LoopDirector(loopEvents({ audio, props: this.furn.props, doors: D, lamps: this.furn.lamps, triggers, lighting, brokenLights, bathScene, knockScene, bathAjar, bathroom: this.bathroom }));
 
     D.basement.locked = true; // until stage 2 is loaded (loadLate)
@@ -209,6 +212,7 @@ export class Game {
       new TriggerZone((p) => p.x > STAIRWELL.flightX - 0.2, () => shutAndLock(D.store, audio), { when: () => D.store.isOpen }),
     );
     interaction.add(
+      this.flashlight,
       new DoorInteraction(D.basement, audio),
       new DoorInteraction(D.store, audio),
       new DoorInteraction(D.front, audio),
@@ -245,10 +249,11 @@ export class Game {
       bathAjar,
       P,
       { update: (dt) => this.physics.step(dt) },
+      this.bathroom,
       this.portal,
       zones,
       triggers,
-      interaction,
+      interaction, // also updates the flashlight (an Interactable with update)
       ...D.all,
       this.hands,
       drips,
