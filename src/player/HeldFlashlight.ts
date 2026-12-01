@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import type { Assets } from '../engine/Assets';
 import type { Physics } from '../engine/Physics';
+import type { Input } from '../engine/Input';
 import type { Player } from './Player';
-import type { UI } from '../ui/UI';
 import type { Door } from '../world/Door';
 import type { Bathroom } from '../world/Bathroom';
 import type { Interactable } from '../gameplay/Interactable';
+import type { ExamineView } from '../ui/ExamineView';
 import { FLASHLIGHT } from '../data/bathroom';
 import { placeProp } from '../world/Props';
 import { bulb } from '../world/fixtures';
@@ -16,22 +17,35 @@ const SPOT = { intensity: 14, dist: 14, angle: 0.5, penumbra: 0.6 };
 const FADE = 0.4; // s
 
 /**
- * Loop 4: E on the flashlight lying on the floor picks it up (a message pops up), it appears at the player's side
- * (no hand) and a spot light follows the view. The spot exists from the start (intensity 0) so the light count never
+ * Loop 4: E on the flashlight lying on the floor opens the examine view (the flashlight large on a dimmed, blurred
+ * background, turned by dragging; X closes it). Closing puts it in the player's hand (shown low at the right) and a spot
+ * light follows the view; F switches it off/on. The spot exists from the start (intensity 0) so the light count never
  * changes (no shader recompiles).
  */
 export class HeldFlashlight implements Interactable {
   readonly prompt = '[E]  Pick up flashlight';
   readonly spot = new THREE.SpotLight(0xfff1d6, 0, SPOT.dist, SPOT.angle, SPOT.penumbra, 2);
-  /** true once it is in the player's hand */
+  /** true once it is in the player's hand (the examine view closed) */
   held = false;
+  /** the light is switched on (F toggles once held) */
+  on = true;
+  /** the examine view is open */
+  examining = false;
   private readonly model = new THREE.Group();
   /** the lit lens: the one clearly visible part of the flashlight in the dark */
   private readonly lens: THREE.Mesh;
-  private fade = 0;
+  private source: THREE.Object3D | null = null;
+  private level = 0;
   private readonly p = new THREE.Vector3();
 
-  constructor(player: Player, private readonly bathroom: Bathroom, private readonly door: Door, private readonly ui: UI) {
+  constructor(
+    private readonly player: Player,
+    private readonly bathroom: Bathroom,
+    private readonly door: Door,
+    private readonly input: Input,
+    readonly view: ExamineView,
+    private readonly onExamine: (open: boolean) => void,
+  ) {
     // the light starts at the flashlight's head
     this.spot.position.copy(HELD_AT).addScaledVector(HELD_DIR, 0.12);
     this.spot.target.position.set(0, 0, -3);
@@ -52,23 +66,40 @@ export class HeldFlashlight implements Interactable {
       const mat = mesh.material as THREE.MeshStandardMaterial;
       if (mat.emissive && !mat.emissiveMap) mat.emissive.setRGB(0.12, 0.11, 0.1); // readable in the dark (the spot starts at its head)
     });
+    this.source = (await assets.model(FLASHLIGHT.url))?.scene ?? null;
   }
 
   /** E target: the flashlight on the floor, once the door is wide open (aim point raised: reach is measured from the eyes) */
   focusPoint() { return this.door.isOpen && this.bathroom.shown && !this.bathroom.taken ? this.bathroom.torchPos(this.p).setY(0.65) : null; }
 
   use() {
-    if (this.held) return;
+    if (this.held || this.examining || !this.source) return;
+    const P = this.player;
     this.bathroom.take();
+    this.examining = true;
+    P.control = 0;
+    P.lookEnabled = false;
+    this.onExamine(true);
+    this.view.open('Flashlight', this.source, new THREE.Vector3(-1, 0, 0), true, () => this.finish());
+  }
+
+  /** the examine view closed: the flashlight is in the hand, the light comes on */
+  private finish() {
+    const P = this.player;
+    this.examining = false;
     this.held = true;
     this.model.visible = true;
-    this.lens.visible = true;
-    this.ui.hint('Flashlight picked up', 4);
+    P.control = 1;
+    P.lookEnabled = true;
+    this.onExamine(false);
   }
 
   update(dt: number) {
-    if (!this.held || this.fade >= 1) return;
-    this.fade = Math.min(1, this.fade + dt / FADE);
-    this.spot.intensity = SPOT.intensity * this.fade;
+    if (!this.held) return;
+    if (this.input.hit('KeyF')) this.on = !this.on;
+    const target = this.on ? 1 : 0;
+    this.level += Math.sign(target - this.level) * Math.min(Math.abs(target - this.level), dt / FADE);
+    this.spot.intensity = SPOT.intensity * this.level;
+    this.lens.visible = this.level > 0.05;
   }
 }

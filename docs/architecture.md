@@ -40,7 +40,7 @@ Data-driven: content lives in `src/data`, builders in `src/world`, behaviour in 
   `PortalSystem` (render-target doorway + `Player.transport`), `ZoneVisibility` (hides what is behind the shut basement door), `PendantSystem` (swaying bulbs), `WaterSystem` (scrolling water normals), `LoopDirector`,
   `BrokenLightsSystem` (failing wiring via `Lamp.driver`).
 - `src/sequences` — `MenuScene` (live 3D menu backdrop: R6 alcove, slow camera drift; Start → floor lamp flickers, blackout, intro), `IntroSequence` (wake-up timeline; `start/seek/stop`), `BathDoorSequence` (loop 2: camera turns, door slams shut in 0.8 s, locks), `ToiletKnockSequence` (loop 3: rattling until E, then a violent 3-bang knock), `BathAjarSequence` (loop 4: bath door opens a crack).
-- `src/ui` — `UI` (lids, prompt, hint, crosshair), `Stats` (`?stats`), `TouchControls` (mobile: left stick → `Input.moveX/Y`, drag → `Input.look`, E → `Input.press`, pause).
+- `src/ui` — `ExamineView` (inspect a picked-up item: second WebGL context only while open), `UI` (lids, prompt, hint, crosshair), `Stats` (`?stats`), `TouchControls` (mobile: left stick → `Input.moveX/Y`, drag → `Input.look`, E → `Input.press`, pause).
 - `src/player` — `HeldFlashlight` (loop 4: pick-up + held flashlight + view spot light), `Player` (Rapier kinematic capsule, keys + analog stick, no auto-slide below 0.9 rad slopes, footsteps by `surfaceAt`), `Hands` (runtime auto-rig of a photogrammetry hand scan).
 - Dev/test hooks: `game.debugHold()`, `debugAdvance(sec)`, `debugRender()`, `debugPress(code)`, `debugTeleport(x, z, yaw, y?)` (keeps sequences intact),
   `debugView(x, z, yaw, pitch, eye?, y?)` (also resets camera/control), `debugIntro(t)`; `game.door`, `game.doors`, `game.director`, `game.portal`, `game.knockScene`.
@@ -57,7 +57,7 @@ Data-driven: content lives in `src/data`, builders in `src/world`, behaviour in 
   Loop 4: lights unchanged; `Bathroom.show()` (derelict RB: tub, toilet, trough basin, broken mirror, worn-tile lining + shards, flashlight lamp `tag: 'torch'`
   — all hidden/collider-free/unlit before loop 4, data in `data/bathroom.ts`, models in `public/models/bathroom/`); looping `baby_cry` from the tub;
   on reaching the dim R1 sconce `BathAjarSequence` (bath door heard opening: unlock, creak open ~20°); E opens it fully → the door sweeps the flashlight (a Rapier capsule,
-  fixed until the door starts to open, frozen once it stops) out into the room and the crying stops; E on the flashlight → `HeldFlashlight` (message, torch at the player's side,
-  spot light that follows the view; the spot exists from the start at intensity 0 so the light count never changes). Door 9 stays locked: end of Phase 4.
+  fixed until the door starts to open, frozen once it stops) out into the room and the crying stops; E on the flashlight → `HeldFlashlight` opens `ExamineView` (dimmed/blurred backdrop, the flashlight large on a second transparent canvas, drag to turn, X closes), then holds it (torch at the player's side,
+  spot light that follows the view, F toggles; the spot exists from the start at intensity 0 so the light count never changes). Door 9 stays locked: end of Phase 4.
 - New interactions = an `Interactable` in `InteractionSystem`; position events = a `TriggerZone`; timed scripts = a `System` with `seg`/`crossed`.
 - Specs: `specs/002-phase2-loop-two/`, `specs/004-phase3-loop-three/`, `specs/005-fast-e2e/`, `specs/006-performance/`, `specs/007-perf-round2/`, `specs/008-phase4-loop-four/`.
