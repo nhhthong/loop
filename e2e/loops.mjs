@@ -108,6 +108,36 @@ export const LOOPS = {
     const after = await t.sampleMax(3, 'Math.abs(game.doors.bath.handle.rotation.z)', 0.05);
     t.check('loop 3: then silence (no more rattling)', after < 0.01, `rattle=${after.toFixed(3)}`);
     await t.shot('loop3_bath');
+    t.check('loop 3: bathroom interior still hidden', !(await t.eval(() => game.bathroom.group.visible)));
+    await t.teleport(9.3, -4.5, EAST); await t.advance(2.5); // knocks + 2 s of silence → door 9 returns
+    const d9 = await t.eval(() => { const d = game.doors.store; return { locked: d.locked, open: d.isOpen, ajar: d.ajar }; });
+    t.check('loop 3: door 9 unlocks and stands ajar (not fully open)', !d9.locked && !d9.open && d9.ajar, JSON.stringify(d9));
+  },
+  4: async (t) => {
+    await t.advance(1);
+    const b = await t.eval(() => {
+      let cry = false; game.bathroom.anchor.traverse((o) => { if (o.type === 'Audio' && o.isPlaying) cry = true; });
+      const L = game.furn.lamps, dying = L.filter((l) => l.tag === 'lamp' && !['sconceP', 'eastBulb', 'stairBulb'].includes(l.id));
+      return { shown: game.bathroom.group.visible, cry, torch: L.find((l) => l.id === 'flashlight').driver(), dead: dying.filter((l) => l.driver && l.driver() === 0).length, of: dying.length, dim: L.find((l) => l.id === 'sconceP').driver() };
+    });
+    t.check('loop 4: bathroom interior shown, baby crying, flashlight lit', b.shown && b.cry && b.torch === 1, JSON.stringify(b));
+    t.check('loop 4: lights unchanged (house dead, R1 sconce dim)', b.dead === b.of && b.dim > 0, JSON.stringify(b));
+    const bath = () => t.eval(() => { const d = game.doors.bath; return { locked: d.locked, open: d.isOpen, ajar: d.ajar, rot: Math.abs(d.pivot.rotation.y) }; });
+    await t.teleport(0, -4.4, NORTH); await t.advance(1);
+    let d = await bath(); t.check('loop 4: bathroom door stays shut while far', d.locked && !d.ajar, JSON.stringify(d));
+    await t.teleport(1.9, -4.5, R); await t.advance(0.3);
+    const rattle = await t.sampleMax(0.6, 'Math.abs(game.doors.bath.handle.rotation.z)', 0.05);
+    t.check('loop 4: near the door it rattles', rattle > 0.1, `rattle=${rattle.toFixed(2)}`);
+    await t.advance(2);
+    d = await bath(); t.check('loop 4: then unlocks and opens a crack (~20°), not fully', !d.locked && !d.open && d.rot > 0.2 && d.rot < 0.6, JSON.stringify(d));
+    await t.shot('loop4_gap');
+    await t.teleport(1.9, -4.2, R); await t.aim('bath'); await t.press('KeyE'); await t.advance(2);
+    d = await bath(); t.check('loop 4: E opens the door fully', d.open && d.rot > 1.2, JSON.stringify(d));
+    const cry = await t.eval(() => { let p = false; game.bathroom.anchor.traverse((o) => { if (o.type === 'Audio' && o.isPlaying) p = true; }); return p; });
+    t.check('loop 4: crying stops once the door is open', !cry);
+    await t.teleport(2.2, -3.0, R); await t.advance(0.5); await t.shot('loop4_inside');
+    const inside = await t.pos();
+    t.check('loop 4: the player can walk into the bathroom', inside.z > -3.3 && inside.z < -2.5, JSON.stringify(inside));
   },
 };
 export const LAST_LOOP = Math.max(...Object.keys(LOOPS).map(Number));

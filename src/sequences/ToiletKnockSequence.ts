@@ -5,6 +5,7 @@ import { DOOR_LOCKED, pick } from '../data/audio';
 
 /** `door_knock` (Door Bang 1, sped up 1.5×) holds three bangs; the leaf is jolted on each, then the reverb rings out */
 const BANGS = [0.05, 0.32, 0.59]; // s into the sample
+const AFTER = 2; // s of silence after the last bang before `onDone`
 const KNOCK_JOLT = 3; // leaf shake per blow (× a normal knock)
 
 /**
@@ -14,8 +15,11 @@ const KNOCK_JOLT = 3; // leaf shake per blow (× a normal knock)
 export class ToiletKnockSequence implements System {
   private phase: 'idle' | 'rattle' | 'knock' | 'done' = 'idle';
   private t = 0;
+  private afterT: number | null = null;
   /** knocks played so far (dev hooks / tests) */
   knocks = 0;
+  /** called once, `AFTER` s after the last bang (loop 3: door 9 comes back) */
+  onDone: () => void = () => {};
 
   constructor(private readonly door: Door, private readonly audio: AudioSys) {}
 
@@ -31,6 +35,7 @@ export class ToiletKnockSequence implements System {
   }
 
   update(dt: number) {
+    if (this.afterT !== null && (this.afterT -= dt) <= 0) { this.afterT = null; this.onDone(); }
     if (this.phase === 'idle' || this.phase === 'done') return;
     this.t -= dt;
     if (this.t > 0) return;
@@ -40,7 +45,7 @@ export class ToiletKnockSequence implements System {
       this.t = 0.5 + Math.random() * 0.4;
     } else {
       this.door.knock(KNOCK_JOLT);
-      if (++this.knocks >= BANGS.length) this.phase = 'done';
+      if (++this.knocks >= BANGS.length) { this.phase = 'done'; this.afterT = AFTER; }
       else this.t = BANGS[this.knocks] - BANGS[this.knocks - 1];
     }
   }

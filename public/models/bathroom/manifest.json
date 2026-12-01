@@ -1,0 +1,79 @@
+[
+  {
+    "file": "bathtub_old.glb",
+    "item": "old dirty bathtub",
+    "uid": "1f16f750c1604ceb9ebd03b38bf4eac3",
+    "name": "Old bath | Game-ready | PBR",
+    "author": "Ligul3D",
+    "license_slug": "by",
+    "license_label": "CC Attribution (CC BY 4.0)",
+    "url": "https://sketchfab.com/3d-models/old-bath-game-ready-pbr-1f16f750c1604ceb9ebd03b38bf4eac3",
+    "faceCount": 4992,
+    "sizeBytes": 610204,
+    "notes": "Tub with shower head, faucet and valves. The wall panel mesh (node wall_wall_0, 6 tris) was removed. Textures 1024 px WebP (6). Bounding box 0.94 x 1.50 x 2.10 m (glTF Y-up, height includes the shower head); the source has no stated unit, so metres is assumed. Source API faceCount was 4998."
+  },
+  {
+    "file": "toilet_dirty.glb",
+    "item": "old dirty toilet (WC bowl)",
+    "uid": "6ac515a1c4154db18b5b4bd0b46d6405",
+    "name": "Game Ready - Dirty Old Toilet",
+    "author": "Allan-Jay Branscombe",
+    "license_slug": "by",
+    "license_label": "CC Attribution (CC BY 4.0)",
+    "url": "https://sketchfab.com/3d-models/game-ready-dirty-old-toilet-6ac515a1c4154db18b5b4bd0b46d6405",
+    "faceCount": 7646,
+    "sizeBytes": 396104,
+    "notes": "Dirty, worn WC bowl (source tags: dirty, old, worn). Textures 1024 px WebP (3). Bounding box 0.58 x 1.00 x 0.76 m (glTF Y-up, assumed metres)."
+  },
+  {
+    "file": "sink_washbasin.glb",
+    "item": "old washbasin (sink)",
+    "uid": "06292c9fb8cc46058a7e0a9d3e69d012",
+    "name": "Washbasin",
+    "author": "Odlab",
+    "license_slug": "by",
+    "license_label": "CC Attribution (CC BY 4.0)",
+    "url": "https://sketchfab.com/3d-models/washbasin-06292c9fb8cc46058a7e0a9d3e69d012",
+    "faceCount": 11502,
+    "sizeBytes": 607684,
+    "notes": "Rusty, dirty, destroyed-look basin (source tags: rust, dirt, destroyed). Single mesh (7098 verts). Textures 512 px WebP (4). UNIT CAVEAT: raw bounds 160.9 x 82.7 x 77.0 units (Y-up); the scale looks like centimetres, which would give about 1.61 x 0.83 x 0.77 m. Check scale in the game before use."
+  },
+  {
+    "file": "flashlight_vintage.glb",
+    "item": "flashlight / torch (metal, vintage)",
+    "uid": "c72a51c719d64bc591ac9a4e169cc321",
+    "name": "Vintage flashlight",
+    "author": "Tuuttipingu",
+    "license_slug": "by",
+    "license_label": "CC Attribution (CC BY 4.0)",
+    "url": "https://sketchfab.com/3d-models/vintage-flashlight-c72a51c719d64bc591ac9a4e169cc321",
+    "faceCount": 1710,
+    "sizeBytes": 195908,
+    "notes": "Metal torch with glass lens and lamp (emissive and transmission in the source). Textures 512 px WebP (7). Raw bounds 17.76 x 5.44 x 5.52 units; looks like centimetres (about 17.8 x 5.4 cm), so a scale of 0.01 is likely needed. Check in game."
+  },
+  {
+    "file": "mirror_broken.glb",
+    "item": "old broken wall mirror",
+    "uid": "b5de0c9e3d4d49e684bc26db39b12f07",
+    "name": "Old Broken Mirror",
+    "author": "CHooverShrimp",
+    "license_slug": "by",
+    "license_label": "CC Attribution (CC BY 4.0)",
+    "url": "https://sketchfab.com/3d-models/old-broken-mirror-b5de0c9e3d4d49e684bc26db39b12f07",
+    "faceCount": 298,
+    "sizeBytes": 451176,
+    "notes": "Shattered old mirror, very low poly (298 tris), so the crack detail relies on the textures. Textures 1024 px WebP (4). Bounding box 0.08 x 0.80 x 1.13 m (assumed metres). Not reused: hallway/wall_mirror.glb is an ornate gilt frame (14k tris, CC BY), which does not suit a derelict bathroom."
+  },
+  {
+    "file": "tiles/worn_tile_floor_diff_1k.webp",
+    "item": "broken tile floor (PBR set: diffuse, normal, roughness)",
+    "id": "worn_tile_floor",
+    "name": "Worn Tile Floor",
+    "author": "Dimitrios Savva",
+    "license": "CC0 (Poly Haven)",
+    "url": "https://polyhaven.com/a/worn_tile_floor",
+    "sizeBytes": 468582,
+    "notes": "Set: tiles/worn_tile_floor_diff_1k.webp (diffuse, 1k), tiles/worn_tile_floor_nor_gl_1k.webp (normal, OpenGL, 1k, 4:4:4 lossy), tiles/worn_tile_floor_rough_1k.webp (roughness, 1k). Total sizeBytes covers all three maps. Converted from the 1k JPG maps. The Poly Haven API returned no licence field, so CC0 rests on the site-wide licence.",
+    "license_label": "CC0"
+  }
+]
