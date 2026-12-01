@@ -34,4 +34,4 @@ description: "Task list for Phase 2 - The Loop (loop 2)"
 
 - [X] T013 Update `CLAUDE.md`
 - [X] T014 e2e: door 9 → stair → portal → loop 2, radio, bathroom scene once, door 9 locked in loop 2
-- [ ] T015 Commit, PR, CI (poll 20 s), merge
+- [X] T015 Commit, PR, CI (poll 20 s), merge

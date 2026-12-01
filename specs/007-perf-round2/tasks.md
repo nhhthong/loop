@@ -14,4 +14,4 @@ description: "Tasks: performance round 2"
 - [x] T008 [F] Cheaper AO on medium
 - [x] T009 [F] Portal half-res on desktop
 - [x] T010 Merge tracks; bench + image diff + e2e low/mobile/touch; docs (`budget.md`, `docs/architecture.md`)
-- [ ] T011 Commit, PR, CI (20 s polling), merge, confirm Pages
+- [x] T011 Commit, PR, CI (20 s polling), merge, confirm Pages
