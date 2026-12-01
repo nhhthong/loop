@@ -215,5 +215,16 @@
   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
   "url": "https://freesound.org/s/582631/",
   "duration": 1.2625
+ },
+ {
+  "file": "baby_cry.mp3",
+  "item": "baby_cry",
+  "id": 371303,
+  "name": "C1_baby_crying.mp3",
+  "author": "Iamgiorgio",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/s/371303/",
+  "duration": 5.59,
+  "notes": "stand-in for the owner's Pixabay clip (pixabay.com is blocked in the cloud session); mono 64k, fades, looped in game"
  }
 ]

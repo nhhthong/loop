@@ -68,7 +68,7 @@ if (touch) {
 
 document.getElementById('credits-link')!.addEventListener('click', async (e) => {
   e.preventDefault();
-  const groups = ['hands_bugs', 'furniture', 'decor', 'architecture', 'hallway', 'modern', 'house'];
+  const groups = ['hands_bugs', 'furniture', 'decor', 'architecture', 'hallway', 'modern', 'house', 'bathroom'];
   const lines: string[] = ['3D MODELS (Sketchfab)'];
   for (const g of groups) {
     try {
@@ -76,7 +76,7 @@ document.getElementById('credits-link')!.addEventListener('click', async (e) => 
       for (const x of m) lines.push(`  "${x.name}" by ${x.author} — ${x.license_label ?? x.license_slug} — ${x.url}`);
     } catch { /* ignore */ }
   }
-  lines.push('', 'SOUND (Freesound, CC0)');
+  lines.push('', 'SOUND (Freesound CC0; Pixabay licence)');
   try {
     const a = await (await fetch(assetUrl('/audio/manifest.json'))).json() as { name?: string; author?: string; url?: string; item: string }[];
     for (const x of a) if (x.name) lines.push(`  ${x.item}: "${x.name}" by ${x.author ?? '?'} ${x.url ?? ''}`);

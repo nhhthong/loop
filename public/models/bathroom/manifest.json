@@ -73,6 +73,7 @@
     "license": "CC0 (Poly Haven)",
     "url": "https://polyhaven.com/a/worn_tile_floor",
     "sizeBytes": 468582,
-    "notes": "Set: tiles/worn_tile_floor_diff_1k.webp (diffuse, 1k), tiles/worn_tile_floor_nor_gl_1k.webp (normal, OpenGL, 1k, 4:4:4 lossy), tiles/worn_tile_floor_rough_1k.webp (roughness, 1k). Total sizeBytes covers all three maps. Converted from the 1k JPG maps. The Poly Haven API returned no licence field, so CC0 rests on the site-wide licence."
+    "notes": "Set: tiles/worn_tile_floor_diff_1k.webp (diffuse, 1k), tiles/worn_tile_floor_nor_gl_1k.webp (normal, OpenGL, 1k, 4:4:4 lossy), tiles/worn_tile_floor_rough_1k.webp (roughness, 1k). Total sizeBytes covers all three maps. Converted from the 1k JPG maps. The Poly Haven API returned no licence field, so CC0 rests on the site-wide licence.",
+    "license_label": "CC0"
   }
 ]

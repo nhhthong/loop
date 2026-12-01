@@ -124,9 +124,9 @@ npm run bench        # performance budgets (e2e/budgets.json; numbers in specs/0
 ## Owner decisions (do not change without asking)
 - **Phase 1 = layout of the house only — DONE** (corridor + L-hallway layout, lighting, intro). No gameplay beyond walking and doors:
   the basement door opens with E, swings shut and locks behind the player; every closed door then only rattles (locked) on E.
-- **Phase 2 = the loop + loop 2 events — DONE**; **Phase 3 = loop 3 — DONE** (see "The loop"). Ask the owner before adding loop 4 or any other mechanic.
+- **Phase 2 = the loop + loop 2 events — DONE**; **Phase 3 = loop 3 — DONE**; **Phase 4 = loop 4 (crying bathroom) — DONE** (see "The loop"). Ask the owner before adding loop 5 or any other mechanic.
 - No telephone interaction/ringing (the phone is a static prop). No scripted scares except the owner-requested loop events (loop 2:
-  radio static, bathroom door slamming shut on its own; loop 3: lights die except one dim R1 sconce + door-9 bulb, door 9 slams near it, bathroom rattles until E → violent 3-bang knock). No floating dust motes (owner: they block the view).
+  radio static, bathroom door slamming shut on its own; loop 3: lights die except one dim R1 sconce + door-9 bulb, door 9 slams near it, bathroom rattles until E → violent 3-bang knock, then door 9 returns ajar; loop 4: baby cries in the bathroom, its door rattles + opens a crack near it, E opens it, derelict interior + lit flashlight). No floating dust motes (owner: they block the view).
 - House is deserted, no damage/debris; walls lightly grimy. The entry corridor stays wet concrete with roaches.
 - Outside the intro there is no visible hand/body: only camera movement + footstep sounds (no floor creaks).
 - Image must be crisp (AAA, not hazy): no fog, subtle grain/CA, bloom only on bright sources, DOF only during the wake-up.

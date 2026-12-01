@@ -1,6 +1,7 @@
 import { CORRIDOR, FAN, STAIRWELL } from './layout';
+import { FLASH_LIGHT } from './bathroom';
 
-export type LampTag = 'corridor' | 'leak' | 'lamp';
+export type LampTag = 'corridor' | 'leak' | 'lamp' | 'torch';
 type V3 = [number, number, number];
 
 /** Visible light source drawn at the lamp: a hot bulb sphere, or a lit fabric shade (cylinder shell + bulb). */
@@ -56,4 +57,5 @@ export const LIGHTS: LightSpec[] = [
   { id: 'stairBulb', color: 0xffdcae, intensity: 6, dist: 6.5, shadow: true, flicker: 0.08, pos: [12.7, 1.1, (STAIRWELL.z0 + STAIRWELL.z1) / 2], glow: { bulb: 0xfff0d0, r: 0.022 }, cord: 0.3, swing: 0.09, landmark: true },
   // the ceiling fan's own light kit, dimmed (just under the fan body: FAN − 0.9 m downrod − 0.32 m)
   { id: 'fanLight', color: WARM_BULB, intensity: 2, dist: 6, shadow: true, flicker: 0.06, pos: [FAN.x, FAN.y - 1.22, FAN.z], requires: 'ceilingFan', glow: { bulb: 0xfff0d8, r: 0.025 } },
+  FLASH_LIGHT, // loop 4: the flashlight on the bathroom floor (dead until `Bathroom.show`)
 ];

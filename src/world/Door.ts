@@ -116,6 +116,13 @@ export class Door implements DoorLike {
     this.target = 1.65;
   }
 
+  /** Swing to `angle` (rad) and stay ajar; `open()` still opens it fully afterwards. */
+  openTo(angle: number) {
+    this.isOpen = false;
+    this.slow = null;
+    this.target = angle;
+  }
+
   close() {
     if (!this.isOpen) return;
     this.isOpen = false;
