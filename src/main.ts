@@ -40,6 +40,13 @@ let started = false;
 // touch devices: on-screen controls, fullscreen landscape, explicit pause (no pointer lock)
 const touch = IS_TOUCH ? new TouchControls(game.input) : null;
 document.body.classList.toggle('touch', IS_TOUCH);
+// examine view (loop 4 flashlight): the cursor is needed for the X button, so the pointer lock is released (not a pause) and re-taken on close
+let examining = false;
+game.onExamine = (open) => {
+  examining = open;
+  touch?.show(!open);
+  if (open) document.exitPointerLock?.(); else if (!touch) game.input.lock();
+};
 const setPausedUI = (p: boolean) => {
   pause.classList.toggle('hidden', !p);
   touch?.show(!p);
@@ -62,7 +69,7 @@ if (touch) {
   document.addEventListener('visibilitychange', () => { if (started && document.hidden) setPausedUI(true); });
   pause.addEventListener('click', () => setPausedUI(false));
 } else {
-  game.input.onLockChange = (locked) => { if (started) setPausedUI(!locked); };
+  game.input.onLockChange = (locked) => { if (started && !examining) setPausedUI(!locked); };
   pause.addEventListener('click', () => game.input.lock());
 }
 

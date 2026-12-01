@@ -36,6 +36,7 @@ import { ToiletKnockSequence } from '../sequences/ToiletKnockSequence';
 import { BathAjarSequence } from '../sequences/BathAjarSequence';
 import { Bathroom } from '../world/Bathroom';
 import { HeldFlashlight } from '../player/HeldFlashlight';
+import { ExamineView } from '../ui/ExamineView';
 import { BrokenLightsSystem } from '../systems/BrokenLightsSystem';
 import { PortalSystem } from '../systems/PortalSystem';
 import { ZoneVisibility } from '../systems/ZoneVisibility';
@@ -74,6 +75,8 @@ export class Game {
   private zones!: ZoneVisibility;
   bathroom!: Bathroom;
   flashlight!: HeldFlashlight;
+  /** the examine view opened/closed (main.ts: release/re-take the pointer, hide the touch controls) */
+  onExamine: (open: boolean) => void = () => {};
   private systems: System[] = [];
   private governor!: FrameGovernor;
   private stats: Stats | null = null;
@@ -200,7 +203,7 @@ export class Game {
     const brokenLights = new BrokenLightsSystem(P, audio, this.scene);
     const lighting = this.lighting = new LightingSystem(this.furn.lamps, P, this.scene, () => this.intro.active);
     const bathAjar = new BathAjarSequence(D.bath, audio);
-    this.flashlight = new HeldFlashlight(P, this.bathroom, D.bath, this.ui);
+    this.flashlight = new HeldFlashlight(P, this.bathroom, D.bath, this.input, new ExamineView(), (open) => this.onExamine(open));
     this.director = new LoopDirector(loopEvents({ audio, props: this.furn.props, doors: D, lamps: this.furn.lamps, triggers, lighting, brokenLights, bathScene, knockScene, bathAjar, bathroom: this.bathroom }));
 
     D.basement.locked = true; // until stage 2 is loaded (loadLate)

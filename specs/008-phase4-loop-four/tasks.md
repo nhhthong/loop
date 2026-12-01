@@ -17,3 +17,4 @@ description: "Tasks: phase 4"
 - [x] F002 Flashlight starts behind the leaf; E on the door sweeps it out (Rapier capsule, damping, frozen at rest)
 - [x] F003 Pickup: E → message, torch at the player's side + spot light that follows the view (hand + crouch version dropped by the owner)
 - [x] F004 Note: any new Object3D shifts the seeded `Math.random` (three UUIDs) → flicker phases → bench image diffs vs an old baseline are meaningless; re-save the baseline instead
+- [x] F005 (owner) Pick-up = examine view (dim/blur backdrop, large turnable flashlight, X to close), then held + view spot light; F toggles the light. Pointer lock is released while open (not a pause) and re-taken on close

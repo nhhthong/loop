@@ -146,9 +146,25 @@ export const LOOPS = {
     await t.teleport(t3.x, t3.z - 0.8, R);
     await t.eval(() => { const P = game.player, v = game.bathroom.torchPos(new game.player.position.constructor()).setY(0.65).sub(P.eyePos()); P.yaw = Math.atan2(-v.x, -v.z); P.pitch = Math.atan2(v.y, Math.hypot(v.x, v.z)); game.debugAdvance(0.1); });
     t.check('loop 4: E prompt on the flashlight', (await t.state()).prompt);
-    await t.press('KeyE'); await t.advance(1);
-    const h = await t.eval(() => ({ held: game.flashlight.held, taken: game.bathroom.taken, spot: game.flashlight.spot.intensity, control: game.player.control, hint: document.querySelector('#hint').textContent, hintOn: document.querySelector('#hint').classList.contains('on') }));
-    t.check('loop 4: flashlight picked up: message shown, spot on, control kept', h.held && h.taken && h.spot > 10 && h.control === 1 && h.hintOn && /flashlight/i.test(h.hint), JSON.stringify(h));
+    await t.press('KeyE'); await t.advance(0.5);
+    const ex = await t.eval(() => ({ open: !document.getElementById('examine').classList.contains('hidden'), held: game.flashlight.held, taken: game.bathroom.taken, control: game.player.control, title: document.getElementById('examine-title').textContent }));
+    t.check('loop 4: E opens the examine view (flashlight off the floor, controls frozen, not yet held)', ex.open && ex.taken && !ex.held && ex.control === 0 && ex.title === 'Flashlight', JSON.stringify(ex));
+    await t.page.waitForTimeout(600); // let the second canvas draw a few frames
+    const box = await t.page.evaluate(() => { const r = document.getElementById('examine').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    const yaw0 = await t.eval(() => game.flashlight.view.yaw);
+    await t.page.mouse.move(box.x, box.y); await t.page.mouse.down(); await t.page.mouse.move(box.x + 160, box.y + 20, { steps: 8 }); await t.page.mouse.up();
+    const yaw1 = await t.eval(() => game.flashlight.view.yaw);
+    t.check('loop 4: dragging turns the flashlight', Math.abs(yaw1 - yaw0) > 0.5, `yaw ${yaw0.toFixed(2)} → ${yaw1.toFixed(2)}`);
+    await t.shot('loop4_examine');
+    await t.page.screenshot({ path: t.shots ? `${t.shots}/${t.label}_loop4_examine_dom.png` : '/tmp/examine.png' });
+    await t.page.click('#examine-close'); await t.advance(1);
+    const h = await t.eval(() => ({ held: game.flashlight.held, spot: game.flashlight.spot.intensity, control: game.player.control, open: !document.getElementById('examine').classList.contains('hidden') }));
+    t.check('loop 4: X closes the view → flashlight in hand, spot on, control back', h.held && h.spot > 10 && h.control === 1 && !h.open, JSON.stringify(h));
+    await t.eval(() => { game.input.press('KeyF'); game.debugAdvance(1); });
+    const off = await t.eval(() => game.flashlight.spot.intensity);
+    t.check('loop 4: F switches the light off', off < 0.5, `spot ${off}`);
+    await t.eval(() => { game.input.press('KeyF'); game.debugAdvance(1); });
+    t.check('loop 4: F switches it on again', (await t.eval(() => game.flashlight.spot.intensity)) > 10);
     await t.eval(() => { game.player.yaw = Math.PI; game.player.pitch = 0; game.debugAdvance(0.3); });
     await t.shot('loop4_held');
     t.check('loop 4: no second pickup prompt', !(await t.state()).prompt);
