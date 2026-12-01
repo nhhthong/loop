@@ -1,6 +1,6 @@
 # Feature Specification: Performance round 2 (loading + desktop FPS)
 
-**Feature Branch**: `007-perf-round2` (no branch created; lands on main via one PR) · **Created**: 2026-11-27 · **Status**: In progress
+**Feature Branch**: `007-perf-round2` (no branch created; lands on main via one PR) · **Created**: 2026-11-27 · **Status**: Implemented (owner to verify Medium/High FPS and the 82 MB mask-bake VRAM on real hardware)
 
 **Input**: Owner: "Do priorities 2 and 3: write the spec, split the work across sub-agents, implement, commit, PR, merge."
 

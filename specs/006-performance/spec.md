@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Planned
+**Status**: Implemented in two rounds (this spec + `007-perf-round2`); remaining items are listed in `tasks.md`
 
 **Input**: Owner: "The next phase optimises game performance." Reported: long loading; slow on mobile. Rendering must stay
 realistic (AAA look); gameplay unchanged.

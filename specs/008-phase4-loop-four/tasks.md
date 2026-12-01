@@ -12,7 +12,7 @@ description: "Tasks: phase 4"
 - [x] T006 e2e (loop 3 + loop 4), shots, bench low/mobile
 - [x] T007 Docs; commit, PR, CI, merge, Pages
 
-## Post-release changes (2026-12-02, owner)
+## Post-release fixes (2026-12-02, owner)
 - [x] F001 Bath door opens (sound + ~20° crack) on reaching the first dim R1 light instead of rattling near its own door
 - [x] F002 Flashlight starts behind the leaf; E on the door sweeps it out (Rapier capsule, damping, frozen at rest)
 - [x] F003 Pickup: E → message, torch at the player's side + spot light that follows the view (hand + crouch version dropped by the owner)
