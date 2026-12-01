@@ -21,7 +21,7 @@ export const BATH_PROPS: PropSpec[] = [
 ];
 
 /** the lit flashlight on the floor: head (−x of the model) turned east, lighting the floor towards the tub */
-export const FLASHLIGHT = { url: B + 'flashlight_vintage.glb', pos: [1.95, 0.03, -2.78] as [number, number, number], rot: 180, len: 0.2 };
+export const FLASHLIGHT = { url: B + 'flashlight_vintage.glb', pos: [2.05, 0.03, -3.0] as [number, number, number], rot: 180, len: 0.2 };
 /** where the baby's crying comes from (over the tub) */
 export const BATH_CRY_AT: [number, number, number] = [2.7, 0.8, -2.0];
 /** broken-tile PBR set (Poly Haven "Worn Tile Floor", CC0) */

@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import type { Assets } from '../engine/Assets';
 import type { Physics } from '../engine/Physics';
+import type RAPIER from '@dimforge/rapier3d-compat';
 import type { Lamp } from './Furnish';
+import type { Door } from './Door';
+import type { System } from '../core/System';
 import { placeProp } from './Props';
 import { BATH_PROPS, BATH_ROOM, BATH_CRY_AT, BATH_TILES, FLASHLIGHT } from '../data/bathroom';
 
@@ -9,20 +12,30 @@ import { BATH_PROPS, BATH_ROOM, BATH_CRY_AT, BATH_TILES, FLASHLIGHT } from '../d
  * The derelict bathroom behind the bath door (loop 4). Built in stage 2 but invisible, collider-free and unlit until
  * `show()`, so loops 1–3 keep the dark empty room. The flashlight's light is a normal `Lamp` (driver 0 until shown).
  */
-export class Bathroom {
+export class Bathroom implements System {
   readonly group = new THREE.Group();
   /** sound anchor for the baby's crying */
   readonly anchor = new THREE.Object3D();
   shown = false;
+  /** the flashlight has been picked up (the one on the floor is gone) */
+  taken = false;
+  /** the flashlight on the floor: driven by a Rapier body (pushed by the opening door), model + beam ride on it */
+  private readonly torch = new THREE.Group();
+  private body: RAPIER.RigidBody | null = null;
+  private still = 0;
+  private armed = false;
+  private readonly lamp: Lamp | undefined;
   private readonly boxes: { c: THREE.Vector3; h: THREE.Vector3 }[] = [];
 
-  constructor(parent: THREE.Object3D, private readonly physics: Physics, lamps: Lamp[]) {
+  constructor(parent: THREE.Object3D, private readonly physics: Physics, lamps: Lamp[], private readonly door: Door) {
     this.group.visible = false;
     this.anchor.position.set(...BATH_CRY_AT);
     this.group.add(this.anchor);
     parent.add(this.group);
-    const torch = lamps.find((l) => l.id === 'flashlight');
-    if (torch) torch.driver = () => (this.shown ? 1 : 0);
+    this.lamp = lamps.find((l) => l.id === 'flashlight');
+    if (this.lamp) this.lamp.driver = () => (this.shown && !this.taken ? 1 : 0);
+    this.torch.position.set(...FLASHLIGHT.pos);
+    this.group.add(this.torch);
   }
 
   async load(assets: Assets) {
@@ -36,10 +49,9 @@ export class Bathroom {
       const wb = new THREE.Box3().setFromObject(o, true);
       this.boxes.push({ c: wb.getCenter(new THREE.Vector3()), h: wb.getSize(new THREE.Vector3()).multiplyScalar(0.5) });
     }
-    const f = await placeProp(assets, this.physics, this.group, { name: 'flashlight', url: FLASHLIGHT.url, pos: FLASHLIGHT.pos, rot: FLASHLIGHT.rot, w: FLASHLIGHT.len, floor: false, age: 0 });
-    if (f) f.position.y = FLASHLIGHT.pos[1];
+    await placeProp(assets, this.physics, this.torch, { name: 'flashlight', url: FLASHLIGHT.url, pos: [0, 0, 0], rot: FLASHLIGHT.rot, w: FLASHLIGHT.len, floor: false, age: 0 });
     await this.lining(assets);
-    this.group.add(beam());
+    this.torch.add(beam());
   }
 
   /** broken tiles: worn tile floor + wainscot, scattered shards */
@@ -81,6 +93,43 @@ export class Bathroom {
     this.group.visible = true;
     for (const b of this.boxes) this.physics.addBox(b.c, b.h);
     this.boxes.length = 0;
+    // the flashlight lies behind the door leaf: opening the door sweeps it out into the room
+    const R = this.physics.rapier, W = this.physics.world, [x, , z] = FLASHLIGHT.pos;
+    this.body = W.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(x, 0.0275, z).setLinearDamping(0.5).setAngularDamping(3));
+    const along = Math.SQRT1_2; // capsule axis y → x (it lies along its length; a capsule rolls steadily, a cylinder creeps)
+    W.createCollider(R.ColliderDesc.capsule(FLASHLIGHT.len / 2 - 0.027, 0.027).setRotation({ x: 0, y: 0, z: along, w: along }).setFriction(0.9).setRestitution(0.05).setDensity(700), this.body);
+  }
+
+  /** world position of the flashlight on the floor */
+  torchPos(out = new THREE.Vector3()) { return this.torch.getWorldPosition(out); }
+
+  /** pick it up: the one on the floor disappears (HeldFlashlight shows it in the hand) */
+  take() {
+    this.taken = true;
+    this.torch.visible = false;
+    if (this.body) this.physics.world.removeRigidBody(this.body);
+    this.body = null;
+  }
+
+  update(dt: number) {
+    if (!this.body) return;
+    // it lies still (fixed) until the door starts to open, then becomes a free body for the leaf to sweep
+    if (!this.armed && this.door.isOpen) { this.armed = true; this.body.setBodyType(this.physics.rapier.RigidBodyType.Dynamic, true); }
+    // a lying capsule creeps on the floor forever: once the door has swept past and it has all but stopped, freeze it where it lies
+    if (this.door.isOpen && Math.abs(this.door.pivot.rotation.y) > 1.55) {
+      const v = this.body.linvel();
+      this.still = Math.hypot(v.x, v.z) < 0.05 ? this.still + dt : 0;
+      if (this.still > 0.4) this.body.setBodyType(this.physics.rapier.RigidBodyType.Fixed, false);
+    }
+    const t = this.body.translation(), r = this.body.rotation();
+    this.torch.position.set(t.x, t.y, t.z);
+    this.torch.quaternion.set(r.x, r.y, r.z, r.w);
+    if (!this.lamp) return;
+    // its light sits at the head (+x of the body), a little above the floor
+    const head = new THREE.Vector3(FLASHLIGHT.len * 0.7, 0, 0).applyQuaternion(this.torch.quaternion).add(this.torch.position);
+    head.y += 0.14;
+    this.lamp.light.position.copy(head);
+    this.lamp.glow?.position.copy(head);
   }
 }
 
@@ -93,7 +142,7 @@ function beam() {
   for (let i = 0; i < geo.attributes.position.count; i++) { const k = 1 + geo.attributes.position.getY(i) / len; col.set([k, k * 0.95, k * 0.82], i * 3); }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  m.position.set(FLASHLIGHT.pos[0] + 0.1, FLASHLIGHT.pos[1] + 0.005, FLASHLIGHT.pos[2]);
+  m.position.set(FLASHLIGHT.len * 0.5, 0, 0); // at the head, in the flashlight's own frame
   m.rotation.z = Math.PI / 2; // opening along +x
   m.renderOrder = 2;
   return m;

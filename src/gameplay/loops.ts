@@ -9,7 +9,7 @@ import type { BathAjarSequence } from '../sequences/BathAjarSequence';
 import type { Bathroom } from '../world/Bathroom';
 import type { HouseDoors } from '../world/HouseDoors';
 import type { Lamp } from '../world/Furnish';
-import { STORE_DOOR, BATH_DOOR } from '../data/layout';
+import { STORE_DOOR } from '../data/layout';
 import { TriggerZone } from './TriggerZone';
 
 /** Handles the per-loop events may act on (no special cases inside systems). */
@@ -31,8 +31,6 @@ export interface LoopContext {
 const inR2From = (x0: number) => (p: THREE.Vector3) => p.x > x0 && p.x < 3.4 && p.z < -3.5 && p.z > -5.5;
 /** in the east hall, within 2 m of door 9 */
 const nearDoor9 = (p: THREE.Vector3) => p.x > STORE_DOOR.at - 2 && p.x < STORE_DOOR.at && Math.abs(p.z - (STORE_DOOR.a0 + STORE_DOOR.a1) / 2) < 1;
-/** within 1.6 m of the bathroom door (R2 side) */
-const nearBath = (p: THREE.Vector3) => Math.hypot(p.x - (BATH_DOOR.a0 + BATH_DOOR.a1) / 2, p.z - BATH_DOOR.at) < 1.6;
 /** loop 3: the one lamp left burning (low, flickering) */
 const DIM_LAMP = 'sconceP';
 
@@ -82,10 +80,12 @@ export const loopEvents = (c: LoopContext): Record<number, () => void> => {
     },
     4: () => {
       // the lights stay as they ended loop 3 (dead house, dim R1 sconce, door-9 bulb). A baby cries in the bathroom,
-      // whose interior is now there; near its door it rattles and opens a crack; E opens it fully and the crying stops.
+      // whose interior is now there; on reaching the first light the bathroom door is heard opening a crack (far away);
+      // E opens it fully (sweeping the flashlight out into the room) and the crying stops.
       c.bathroom.show();
       cry = c.audio.play3D('baby_cry', c.bathroom.anchor, 0.7, { loop: true, ref: 1.5 });
-      c.triggers.add(new TriggerZone(nearBath, () => c.bathAjar.start(), { once: true }));
+      const sconce = c.lamps.find((l) => l.id === DIM_LAMP)!.light.position;
+      c.triggers.add(new TriggerZone((p) => Math.hypot(p.x - sconce.x, p.z - sconce.z) < 2.2, () => c.bathAjar.start(), { once: true }));
       c.triggers.add(new TriggerZone(() => c.doors.bath.isOpen, () => cry?.stop(), { once: true }));
     },
   };

@@ -1,14 +1,13 @@
 import type { AudioSys } from '../engine/Audio';
 import type { Door } from '../world/Door';
 import type { System } from '../core/System';
-import { DOOR_LOCKED, pick } from '../data/audio';
 import { crossed } from '../core/timeline';
 
-const RATTLES = [0.05, 0.6], OPEN_AT = 1.3, AJAR = 0.35; // s; rad (~20°)
+const OPEN_AT = 0.3, AJAR = 0.35; // s; rad (~20°)
 
 /**
- * Loop 4: the player nears the bathroom door; it rattles (locked-door sound), then unlocks itself and creaks open a
- * hand's width. E opens it fully (the normal door interaction).
+ * Loop 4: the player reaches the first (dim) light; far down the hall the bathroom door is heard opening: it unlocks itself
+ * and creaks open a hand's width. E then opens it fully (the normal door interaction), which sweeps the flashlight out.
  */
 export class BathAjarSequence implements System {
   private t = -1;
@@ -20,14 +19,11 @@ export class BathAjarSequence implements System {
   update(dt: number) {
     if (this.t < 0) return;
     const t = (this.t += dt);
-    for (const at of RATTLES) if (crossed(t, dt, at)) {
-      this.door.rattle();
-      this.audio.play3D(pick(DOOR_LOCKED), this.door.handle, 0.9, { ref: 1.2, rate: 0.9 + Math.random() * 0.15 });
-    }
+    if (crossed(t, dt, 0.02)) this.audio.play3D('door_handle', this.door.handle, 1, { ref: 3, rate: 0.9 });
     if (crossed(t, dt, OPEN_AT)) {
       this.door.locked = false;
       this.door.openTo(AJAR);
-      this.audio.play3D('door_creak', this.door.handle, 0.9, { ref: 1.2, rate: 0.7 });
+      this.audio.play3D('door_creak', this.door.handle, 1, { ref: 3, rate: 0.75 });
     }
   }
 }
